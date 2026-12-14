@@ -1,14 +1,20 @@
 ---
 
-name: pr_main
+name: lint
 on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
 
+# Runs on a GitHub-hosted runner, which has a docker daemon. setup-python
+# provides the python3 (with venv) that ./entrypoint builds its CI venv from.
 jobs:
-  pr_main:
-    name: "pr_main"
+  lint:
+    name: "lint"
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -16,16 +22,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          submodules: true
 
       - name: python setup
         uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-          cache: 'pip'
 
-      - name: pr_main
+      - name: lint
         shell: bash
         run: |
-          ./entrypoint pr_main
+          ./entrypoint lint

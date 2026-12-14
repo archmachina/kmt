@@ -2,10 +2,19 @@
 
 name: release
 on:
+  workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - "v*"
 
+# Runs on a GitHub-hosted runner, which has a docker daemon. setup-python
+# provides the python3 (with venv) that ./entrypoint builds its CI venv from.
+# release() always pushes the image -- the "main" tag for a push to main, or
+# the version tags plus "latest" for a "v*" tag push -- and only publishes to
+# PyPI and creates a GitHub release in the latter case. contents: write lets
+# GITHUB_TOKEN create that release.
 jobs:
   release:
     name: "release"
@@ -16,14 +25,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          submodules: true
 
       - name: python setup
         uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-          cache: 'pip'
 
       - name: release
         shell: bash
@@ -31,5 +37,5 @@ jobs:
           ./entrypoint release
         env:
           REGISTRY_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

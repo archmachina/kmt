@@ -68,7 +68,7 @@ options:
   -d          Enable debug output
 ```
 
-*Note: The `latest` tag for the docker image represents the latest build from the main branch and may have non-backwards compatible changes.*
+*Note: The `latest` tag for the docker image represents the most recent release. The `main` tag represents the latest build from the main branch and may have non-backwards compatible changes.*
 
 ## Usage
 

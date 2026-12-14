@@ -1,5 +1,40 @@
 #!/bin/bash
 
-exec pytest "$@"
+# The test action is passed as the dfbar command's trailing argument (see
+# _entrypoint.py's test/lint actions). Both run here rather than on the host
+# because this image already has the package's runtime dependencies
+# installed, which pylint needs to resolve the package's imports - the host
+# CI venv deliberately only holds the CI tooling itself. black runs here too,
+# so all of the package's Python linting lives in one place.
+test_action="${1:?"Missing test action (e.g. test, lint)"}"
+shift
+
+case "$test_action" in
+  test)
+    # Run the test suite against the package installed in the base stage
+    exec pytest "$@"
+    ;;
+  lint)
+    # Run every linter and fail at the end if any of them failed, so one
+    # run reports all the problems rather than stopping at the first
+    lint_rc=0
+
+    # Lint the package itself. tests/ is skipped: pylint doesn't understand
+    # pytest fixtures, so a fixture referencing another fixture by name trips
+    # redefined-outer-name/unused-argument false positives.
+    pylint kmt || lint_rc=1
+
+    # Check formatting of the package and the tests. black needs --check to
+    # fail on unformatted code; --diff alone only prints the diff and still
+    # exits 0.
+    black --check --diff kmt tests || lint_rc=1
+
+    exit "$lint_rc"
+    ;;
+  *)
+    echo "Unknown test action: $test_action" >&2
+    exit 1
+    ;;
+esac
 
 exit 1

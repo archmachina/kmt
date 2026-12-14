@@ -1,0 +1,9 @@
+# pylint and black run inside the image's testing stage (where this file is
+# copied to /work/pyproject.toml), not on the host, so their config lives here
+# rather than in a repo-root pyproject.toml. PYTHONPATH=/work in the image
+# already puts the package on the import path.
+[tool.black]
+line-length = 100
+
+[tool.pylint.format]
+max-line-length = 100

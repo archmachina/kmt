@@ -1,5 +1,4 @@
 # Requirements file for CI/CD processes
-dfbar==0.4.6
-requests>=2.32.3
-black
-pylint
+rsbt==0.1.2
+dfbar==0.4.8
+requests==2.34.2

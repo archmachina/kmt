@@ -1,3 +1,5 @@
+"""Packaging configuration for kmt, versioned from BUILD_VERSION."""
+
 import os
 
 from setuptools import find_packages, setup
