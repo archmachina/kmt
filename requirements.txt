@@ -1,4 +1,4 @@
 # Requirements file for CI/CD processes
-rsbt==0.1.2
+rsbt==0.1.4
 dfbar==0.4.8
 requests==2.34.2
